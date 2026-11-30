@@ -21,6 +21,14 @@ linear programming benchmark. I later used the same setting to study
 ![Net benefit of each method](results/figures/net_benefit.png)
 
 
+## Operational audit upgrade
+
+The [audited report](results/operations_audit/executive_summary.md) separates electricity-bill savings, terminal battery value and throughput fees. It compares central LP, dual decomposition and sharing ADMM on three matched hard-limit cases, with 21 sensitivity cases. Historical RL results below retain their original scope and are not directly ranked against these runs.
+
+![Audited benefit components and objective gaps](results/operations_audit/overview.svg)
+
+Run `python scripts/audit_operations.py` after installation. Read the [methodology, exercises, interview questions and presentation](docs/operations_walkthrough.md), [employer relevance and upgrade rationale](docs/upgrade_plan.md), and [run manifest](results/operations_audit/manifest.json). The full test suite passes 71 tests locally; one existing fairness solve emits a numerical-accuracy warning, so inspect solver diagnostics rather than treating a warning-free run as guaranteed.
+
 ## Data period
 
 The prices are the 2025 DE-LU day-ahead prices. Household demand is generated

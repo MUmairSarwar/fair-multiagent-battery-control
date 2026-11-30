@@ -21,6 +21,8 @@ class DayProblem:
     def __post_init__(self):
         for k in ('prices','loads','capacities','power','limit'):
             setattr(self,k,np.asarray(getattr(self,k),dtype=float).copy())
+        if self.loads.ndim != 2 or 0 in self.loads.shape:
+            raise ValueError('loads must be a nonempty household-by-time matrix')
         self.n,self.T=self.loads.shape
         if self.prices.shape!=(self.T,) or self.limit.shape!=(self.T,):
             raise ValueError('prices and limit must have one entry per interval')
@@ -30,7 +32,7 @@ class DayProblem:
             raise ValueError('nonfinite data')
         if np.any(self.loads<0) or np.any(self.capacities<=0) or np.any(self.power<=0) or np.any(self.limit<=0):
             raise ValueError('loads nonnegative; capacities, powers and limits positive')
-        if not 0<self.eta<=1 or not 0<=self.soc_init<=1 or self.dt<=0:
+        if not all(np.isfinite(v) for v in (self.eta,self.soc_init,self.dt)) or not 0<self.eta<=1 or not 0<=self.soc_init<=1 or self.dt<=0:
             raise ValueError('invalid physical parameters')
         if self.fee is None:
             self.fee=sufficient_throughput_cost(self.prices,self.eta)
@@ -104,6 +106,9 @@ class DayProblem:
         return self.idle()+retain*(x-self.idle()),retain
 
     def diagnostics(self,x):
+        x=np.asarray(x,dtype=float)
+        if x.shape != (self.n,3*self.T) or not np.isfinite(x).all():
+            raise ValueError('schedule must have shape (households, 3 * intervals) and finite values')
         T=self.T;c=x[:,:T];d=x[:,T:2*T];e=x[:,2*T:]
         expected=self.soc_init*self.capacities[:,None]+np.cumsum(self.eta*c-d/self.eta,axis=1)
         violation=max(0,float(-x.min()),float((c-self.power[:,None]*self.dt).max()),

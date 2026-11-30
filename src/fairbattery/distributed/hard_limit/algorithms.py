@@ -15,6 +15,17 @@ class DistributedResult:
     scalars_per_agent: int
 
 
+def _validate_settings(max_iter, tol, check_every, reference):
+    if isinstance(max_iter, bool) or not isinstance(max_iter, (int, np.integer)) or max_iter < 1:
+        raise ValueError('max_iter must be a positive integer')
+    if isinstance(check_every, bool) or not isinstance(check_every, (int, np.integer)) or check_every < 1:
+        raise ValueError('check_every must be a positive integer')
+    if not np.isfinite(tol) or tol <= 0:
+        raise ValueError('tol must be finite and positive')
+    if reference is not None and not np.isfinite(reference):
+        raise ValueError('reference must be finite when supplied')
+
+
 def dual_decomposition(p, *, max_iter=3000, step=0.1, rule='diminishing', tol=1e-4,
                        reference=None, check_every=10):
     """Dual decomposition on the congestion price for the hard-limit LP.
@@ -26,7 +37,8 @@ def dual_decomposition(p, *, max_iter=3000, step=0.1, rule='diminishing', tol=1e
     ``tol * n`` EUR. ``reference`` is only used to log the gap. The Polyak
     rule uses the best feasible cost found so far, not the true optimum.
     """
-    if rule not in ('diminishing','constant','polyak') or step<=0: raise ValueError('invalid step rule')
+    _validate_settings(max_iter, tol, check_every, reference)
+    if rule not in ('diminishing','constant','polyak') or not np.isfinite(step) or step<=0: raise ValueError('invalid step rule')
     start=perf_counter();agents=[HouseholdLP(p,i) for i in range(p.n)]
     lam=np.zeros(p.T);avg=p.idle();weight=0.;best=p.idle();ub=float(p.costs(best).sum())
     lb=-np.inf;history=[];converged=False
@@ -77,7 +89,8 @@ def sharing_admm(p, *, rho=0.1, max_iter=2000, tol=1e-4, reference=None, check_e
     coordinator only broadcasts that vector; each household forms
     z_i = g_i + u_old - delta itself. Runs serially here.
     """
-    if rho<=0:raise ValueError('rho must be positive')
+    _validate_settings(max_iter, tol, check_every, reference)
+    if not np.isfinite(rho) or rho<=0:raise ValueError('rho must be finite and positive')
     start=perf_counter();agents=[HouseholdQP(p,i,rho) for i in range(p.n)]
     z=p.loads.copy();u=np.zeros(p.T);best=p.idle();ub=float(p.costs(best).sum())
     history=[];converged=False;p.recover(best)
