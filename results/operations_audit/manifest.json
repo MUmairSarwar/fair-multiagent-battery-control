@@ -1,0 +1,22 @@
+{
+  "source_sha256": "c511554f42657cf7a89ca0bea7b92d9c4496d54a930fda22348f35dc883422dd",
+  "dates": [
+    "2025-01-07",
+    "2025-05-14",
+    "2025-08-06"
+  ],
+  "seed": 2025,
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "cvxpy": "1.9.4",
+    "highspy": "1.16.0",
+    "osqp": "1.1.3",
+    "torch": "2.15.0+cpu"
+  },
+  "audited_algorithm_runs": 9,
+  "sensitivity_cases": 21,
+  "scope": "matched hard-limit, sufficient-fee, perfect-foresight synthetic-load cases",
+  "rl_retraining_included": false,
+  "timings": "serial local wall time, not speed guarantee"
+}

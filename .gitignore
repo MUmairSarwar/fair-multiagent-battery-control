@@ -5,3 +5,6 @@ __pycache__/
 *.egg-info/
 build/
 results/quick/
+
+# PNG audit preview is reproducible; commit vector preview instead.
+results/operations_audit/overview.png

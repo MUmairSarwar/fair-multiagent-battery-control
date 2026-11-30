@@ -35,3 +35,5 @@ jobs:
         run: |
           python scripts/hard_limit_experiments.py --only-scaling --sizes 6 --out /tmp/hard_limit
           python scripts/plot_hard_limit.py
+      - name: Independent operational audit and sensitivity cases
+        run: python scripts/audit_operations.py --out /tmp/operations_audit
